@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "react-query";
 import { BrowserRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import "@testing-library/jest-dom";
 
@@ -107,6 +107,7 @@ beforeEach(() => {
 
 afterEach(() => {
   server.resetHandlers();
+  vi.restoreAllMocks();
 });
 
 afterAll(() => {
@@ -182,4 +183,19 @@ describe("PreviewForm", () => {
 
     expect(stateInput.value).toEqual(JSON.stringify(expectedListingData));
   }, 20000);
+
+  test("submits natively to the preview endpoint in a new tab", async () => {
+    const submitSpy = vi
+      .spyOn(HTMLFormElement.prototype, "submit")
+      .mockImplementation(() => {});
+    renderComponent();
+    const stateInput = await screen.findByTestId("state-input");
+    const form = stateInput.closest("form") as HTMLFormElement;
+
+    form.requestSubmit();
+
+    await waitFor(() => expect(submitSpy).toHaveBeenCalledTimes(1));
+
+    submitSpy.mockRestore();
+  });
 });

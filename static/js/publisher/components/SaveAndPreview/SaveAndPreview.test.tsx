@@ -57,6 +57,10 @@ beforeEach(() => {
   reset.mockClear();
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 test("the 'Revert' button is disabled by default", () => {
   renderComponent(false, false, true);
   expect(screen.getByRole("button", { name: "Revert" })).toBeDisabled();
@@ -99,6 +103,39 @@ test("revert button resets the form", async () => {
   await waitFor(() => {
     expect(reset).toHaveBeenCalled();
   });
+});
+
+test.each([
+  ["opens", {} as Window, true],
+  ["is blocked", null, false],
+])("prepares the preview form when the popup %s", async (_, popup, opened) => {
+  const user = userEvent.setup();
+  const openSpy = vi.spyOn(window, "open").mockReturnValue(popup);
+  render(
+    <>
+      <SaveAndPreview
+        snapName="test-snap-name"
+        isDirty={false}
+        reset={reset}
+        isSaving={false}
+        isValid={true}
+        showPreview={true}
+      />
+      <form id="preview-form" onSubmit={(event) => event.preventDefault()} />
+    </>,
+  );
+
+  await user.click(screen.getByRole("button", { name: "Preview" }));
+
+  const form = document.getElementById("preview-form") as HTMLFormElement;
+  expect(openSpy).toHaveBeenCalledOnce();
+  expect(form.getAttribute("action")).toBe("/test-snap-name/preview");
+  expect(form.getAttribute("method")).toBe("POST");
+  expect(form.getAttribute("enctype")).toBe("multipart/form-data");
+  expect(form.getAttribute("rel")).toBe("opener");
+  expect(form.getAttribute("target")).toMatch(
+    opened ? /^snap-preview-/ : /^_blank$/,
+  );
 });
 
 test("preview action revert resets the form", () => {

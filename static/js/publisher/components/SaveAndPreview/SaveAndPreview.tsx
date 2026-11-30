@@ -126,6 +126,27 @@ function SaveAndPreview({
                     type="submit"
                     form="preview-form"
                     importance="tertiary"
+                    onClick={(event) => {
+                      const form = event.currentTarget.form;
+                      if (!form) {
+                        return;
+                      }
+
+                      // Opening synchronously keeps this within the user's
+                      // click activation and avoids popup blockers. The form
+                      // posts into this named window once validation finishes.
+                      const targetName = `snap-preview-${Date.now()}`;
+                      const previewWindow = window.open("", targetName);
+
+                      form.setAttribute("action", `/${snapName}/preview`);
+                      form.setAttribute("method", "POST");
+                      form.setAttribute("enctype", "multipart/form-data");
+                      form.setAttribute(
+                        "target",
+                        previewWindow ? targetName : "_blank",
+                      );
+                      form.setAttribute("rel", "opener");
+                    }}
                   >
                     Preview
                   </PreviewButtonWithTooltip>
