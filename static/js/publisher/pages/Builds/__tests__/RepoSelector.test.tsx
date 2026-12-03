@@ -125,7 +125,7 @@ describe("RepoSelector", () => {
       }),
     );
 
-    renderComponent();
+    const { container } = renderComponent();
 
     const user = userEvent.setup();
     const orgSelect = screen.getByLabelText("Select an organization");
@@ -141,10 +141,16 @@ describe("RepoSelector", () => {
 
     await waitFor(() => {
       expect(repoInput).toBeDisabled();
+      const spinner = container.querySelector(".p-icon--spinner");
+      expect(spinner).toBeInTheDocument();
+      expect(spinner).toBeVisible();
     });
 
     await waitFor(() => {
       expect(repoInput).not.toBeDisabled();
+      expect(
+        container.querySelector(".p-icon--spinner"),
+      ).not.toBeInTheDocument();
     });
   });
 
