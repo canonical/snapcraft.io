@@ -1,0 +1,5 @@
+{%- if publisher_username -%}
+  <a href="/publisher/{{ publisher_username }}">{{ publisher_name }}</a>
+{%- else -%}
+  {{ publisher_name }}
+{%- endif -%}
