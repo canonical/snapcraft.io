@@ -20,14 +20,12 @@
                 <a href="/{{ snap.details.name }}">{{ snap.details.title }}</a>
               </h3>
               <p>
-                {% if snap.details.publisher_username %}
-                  <a href="/publisher/{{ snap.details.publisher_username }}">
-                    <small>{{ snap.details.publisher }}</small>
-                  </a>
-                {% else %}
-                  <small>{{ snap.details.publisher }}</small>
-                {% endif %}
-                
+                <small>
+                  {%- with publisher_name=snap.details.publisher, publisher_username=snap.details.origin -%}
+                    {% include "partials/_publisher_link.html" %}
+                  {%- endwith -%}
+                </small>
+
                 {% if snap.details.developer_validation == VERIFIED_PUBLISHER %}
                   {% include "partials/_verified_developer.html" %}
                 {% endif %}

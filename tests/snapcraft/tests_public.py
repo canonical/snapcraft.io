@@ -88,7 +88,7 @@ class HomepageFeaturedSnaps(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("alpha-dev", html)
-        self.assertNotIn("/publisher/", html)
+        self.assertNotIn("/publisher/alpha", html)
         self.assertIn("Verified account", html)
 
     def test_view_all_links_and_hidden_panels(self):
