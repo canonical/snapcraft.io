@@ -12,7 +12,4 @@
   <sitemap>
     <loc>{{ base_url }}/docs/doc-sitemap.xml</loc>
   </sitemap>
-  <sitemap>
-    <loc>{{ base_url }}/tutorials/sitemap.xml</loc>
-  </sitemap>
 </sitemapindex>

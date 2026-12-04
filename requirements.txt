@@ -2,9 +2,7 @@
 canonicalwebteam.flask-base==3.1.2
 canonicalwebteam.flask-vite==0.6.0
 canonicalwebteam.store-llm==0.3.0
-canonicalwebteam.discourse==7.11.0
 canonicalwebteam.blog==7.4.2
-canonicalwebteam.search==2.1.2
 canonicalwebteam.image-template==1.10.0
 canonicalwebteam.store-api==8.3.3
 canonicalwebteam.launchpad==0.11.0
