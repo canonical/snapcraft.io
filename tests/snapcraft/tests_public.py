@@ -33,6 +33,7 @@ def _snap(name, validation="unproven", icon=True):
         "package_name": name,
         "title": name.title(),
         "developer_name": f"{name}-dev",
+        "origin": f"{name}-user",
         "developer_validation": validation,
         "summary": f"Summary of {name}",
         "icon_url": f"https://example.com/{name}.png" if icon else "",
@@ -74,6 +75,8 @@ class HomepageFeaturedSnaps(TestCase):
             self.assertIn(f'href="/{name}"', html)
         self.assertIn("Summary of alpha", html)
         self.assertIn("alpha-dev", html)
+        self.assertIn('href="/publisher/alpha-user"', html)
+        self.assertNotIn("/publisher/alpha-dev", html)
         self.assertIn("Verified account", html)
         self.assertIn("Star developer", html)
         self.assertIn("https://example.com/alpha.png", html)
