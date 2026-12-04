@@ -57,9 +57,15 @@
                       <a class="p-link--soft" href="/{{ snap.package_name }}">{{ snap.title }}</a>
                     </h3>
                     <p class="p-muted-heading">
+                      {%- if snap.origin %}
+                      <a href="/publisher/{{ snap.origin }}">
+                        {{- snap.developer_name -}}
+                      </a>
+                      {%- else %}
                       {{- snap.developer_name -}}
-                      {%- if snap.developer_validation == "verified" %}<span class="p-verified"><img src="https://assets.ubuntu.com/v1/ba8a4b7b-Verified.svg" alt="Verified account" width="14" height="14" class="p-star"></span>{% endif -%}
-                      {%- if snap.developer_validation == "starred" %}<span class="p-verified"><img src="https://assets.ubuntu.com/v1/d810dee9-Orange+Star.svg" alt="Star developer" width="14" height="14" class="p-star"></span>{% endif -%}
+                      {%- endif %}
+                      {%- if snap.developer_validation == "verified" %}<span class="p-verified p-tooltip p-tooltip--btm-center"><img src="https://assets.ubuntu.com/v1/ba8a4b7b-Verified.svg" alt="Verified account" width="14" height="14" class="p-star"><span class="p-tooltip__message u-align--center" role="tooltip">Verified account</span></span>{% endif -%}
+                      {%- if snap.developer_validation == "starred" %}<span class="p-verified p-tooltip p-tooltip--btm-center"><img src="https://assets.ubuntu.com/v1/d810dee9-Orange+Star.svg" alt="Star developer" width="14" height="14" class="p-star"><span class="p-tooltip__message u-align--center" role="tooltip">Star developer</span></span>{% endif -%}
                     </p>
                     <p>{{ snap.summary }}</p>
                   </div>
