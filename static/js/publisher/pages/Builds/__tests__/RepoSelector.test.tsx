@@ -1,6 +1,6 @@
 import { BrowserRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "react-query";
-import { http, HttpResponse } from "msw";
+import { delay, http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -104,6 +104,54 @@ describe("RepoSelector", () => {
 
     const repoInput = screen.getByLabelText("Select a repository");
     expect(repoInput).toBeDisabled();
+  });
+
+  test("repository input is disabled while repositories are loading", async () => {
+    const reposWithoutMatch = [
+      { name: "other-repo", nameWithOwner: "johndoe/other-repo" },
+    ];
+
+    server.use(
+      http.get("/publisher/github/get-repos", async ({ request }) => {
+        const url = new URL(request.url);
+        const org = url.searchParams.get("org");
+
+        if (org === "canonical") {
+          await delay(300);
+          return HttpResponse.json(mockOrgReposNoMatch);
+        }
+
+        return HttpResponse.json(reposWithoutMatch);
+      }),
+    );
+
+    const { container } = renderComponent();
+
+    const user = userEvent.setup();
+    const orgSelect = screen.getByLabelText("Select an organization");
+    const repoInput = screen.getByLabelText("Select a repository");
+
+    await user.selectOptions(orgSelect, "johndoe");
+
+    await waitFor(() => {
+      expect(repoInput).not.toBeDisabled();
+    });
+
+    await user.selectOptions(orgSelect, "canonical");
+
+    await waitFor(() => {
+      expect(repoInput).toBeDisabled();
+      const spinner = container.querySelector(".p-icon--spinner");
+      expect(spinner).toBeInTheDocument();
+      expect(spinner).toBeVisible();
+    });
+
+    await waitFor(() => {
+      expect(repoInput).not.toBeDisabled();
+      expect(
+        container.querySelector(".p-icon--spinner"),
+      ).not.toBeInTheDocument();
+    });
   });
 
   test("autofills repository name when matching repository exists for user", async () => {
