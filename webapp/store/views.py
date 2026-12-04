@@ -39,13 +39,87 @@ snap_recommendations = SnapRecommendations(recommendations_session)
 logger = logging.getLogger(__name__)
 
 
+def _get_publisher_usernames(snap_ids):
+    """Map snap IDs to publisher usernames with one bulk store request.
+
+    The recommendations API only returns publisher display names, so the
+    usernames needed to link to publisher pages come from the refresh
+    endpoint. Returns None if the lookup fails.
+    """
+    if not snap_ids:
+        return {}
+
+    try:
+        with requests.Session() as session:
+            gateway = DeviceGW("snap", session)
+            headers = {
+                **gateway.config[2]["headers"],
+                "Snap-Device-Architecture": "amd64",
+            }
+            response = gateway.process_response(
+                session.post(
+                    gateway.get_endpoint_url("refresh", 2),
+                    json={
+                        "context": [],
+                        "actions": [
+                            {
+                                "action": "install",
+                                "instance-key": snap_id,
+                                "snap-id": snap_id,
+                            }
+                            for snap_id in snap_ids
+                        ],
+                        "fields": ["publisher"],
+                    },
+                    headers=headers,
+                )
+            )
+    except (StoreApiError, ApiError, api_requests.exceptions.RequestException):
+        logger.warning("Unable to load publisher usernames", exc_info=True)
+        return None
+
+    usernames = {}
+    for result in response.get("results") or []:
+        snap = result.get("snap") or {}
+        publisher = snap.get("publisher") or {}
+        if result.get("instance-key") and publisher.get("username"):
+            usernames[result["instance-key"]] = publisher["username"]
+    return usernames
+
+
+def _add_publisher_usernames(recommendations):
+    """Add publisher_username to the details of each recommended snap.
+
+    Returns False if the usernames could not be loaded.
+    """
+    usernames = _get_publisher_usernames(
+        list(
+            dict.fromkeys(
+                snap["snap_id"]
+                for snap in recommendations
+                if "snap_id" in snap
+            )
+        )
+    )
+    if usernames is None:
+        return False
+
+    for snap in recommendations:
+        username = usernames.get(snap.get("snap_id"))
+        if username:
+            snap["details"]["publisher_username"] = username
+    return True
+
+
 def _get_cached_recommendation(cache_key, fetch):
     try:
         recommendations = redis_cache.get(cache_key, expected_type=list)
         if recommendations is None:
             with requests.RecommendationsSession() as session:
                 recommendations = fetch(SnapRecommendations(session))
-            redis_cache.set(cache_key, recommendations, ttl=3600)
+            # Avoid caching a list without links when the lookup failed
+            if _add_publisher_usernames(recommendations):
+                redis_cache.set(cache_key, recommendations, ttl=3600)
         return recommendations
     except (ApiError, api_requests.exceptions.RequestException):
         logger.warning(
@@ -205,6 +279,7 @@ def store_blueprint(store_query=None):
                 "publisher",
                 "summary",
                 "title",
+                "origin",
             ]
         )
         recommendations = {
@@ -250,6 +325,7 @@ def store_blueprint(store_query=None):
                     "developer_validation": snap["developer_validation"],
                     "icon": helpers.get_icon(snap["media"]),
                     "publisher": snap["publisher"],
+                    "publisher_username": snap.get("origin"),
                     "name": snap["package_name"],
                     "summary": snap["summary"],
                     "title": snap["title"],
