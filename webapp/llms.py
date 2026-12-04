@@ -20,8 +20,6 @@ SECTIONS = {
     "": "Main pages",
     "about": "Publishing a snap",
     "account": "Publishing a snap",
-    "docs": "Documentation",
-    "tutorials": "Documentation",
     "store": "Store",
     "blog": "Blog",
 }

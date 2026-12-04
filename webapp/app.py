@@ -18,7 +18,6 @@ except ImportError:
 
 from canonicalwebteam.flask_base.app import FlaskBase
 from webapp.blog.views import init_blog
-from webapp.docs.views import init_docs
 from webapp.extensions import csrf, vite
 from webapp.handlers import set_handlers
 from webapp.login.views import login
@@ -33,7 +32,6 @@ from webapp.store.views import store_blueprint
 from webapp.store.publisher_content import (
     initialize_publisher_content_registry,
 )
-from webapp.tutorials.views import init_tutorials
 from webapp.packages.store_packages import store_packages
 from webapp.endpoints.views import endpoints
 from webapp.endpoints.signing_keys import signing_keys
@@ -117,9 +115,7 @@ def create_app(testing=False):
     app.register_blueprint(invites)
     app.register_blueprint(settings)
     app.register_blueprint(feeds)
-    init_docs(app, "/docs")
     init_blog(app, "/blog")
-    init_tutorials(app, "/tutorials")
 
     return app
 

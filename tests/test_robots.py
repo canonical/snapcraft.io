@@ -123,7 +123,6 @@ class TestRobots(unittest.TestCase):
             "/docs/",
             "/build",
             "/iot",
-            "/tutorials",
             "/firefox",
             "/publisher/canonical",
         ]
