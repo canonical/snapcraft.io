@@ -157,8 +157,6 @@ $font-monospace: '"Ubuntu Sans Mono", "Ubuntu Mono", ui-monospace, "SF Mono", Me
   @include snapcraft-p-featured-snap;
   @import "patterns_distro_banner";
   @include p-distro-banner;
-  @import "snapcraft_p-docs";
-  @include snapcraft-pattern-docs;
   @import "patterns_table";
   @include snapcraft-p-table;
   @import "utilities_disabled";
@@ -169,8 +167,6 @@ $font-monospace: '"Ubuntu Sans Mono", "Ubuntu Mono", ui-monospace, "SF Mono", Me
   @include snapcraft-tour;
   @import "pattern-hero-tab";
   @include snapcraft-hero-tab;
-  @import "snapcraft_p-tutorials";
-  @include snapcraft-pattern-tutorials;
   @import "snapcraft_p-snap-list";
   @include snapcraft-p-snap-list;
 
