@@ -1,6 +1,8 @@
 import unittest
 from unittest.mock import patch, Mock
 import requests
+from flask_testing import TestCase
+from webapp.app import create_app
 
 
 class ExploreViewTest(unittest.TestCase):
@@ -59,3 +61,46 @@ class ExploreViewTest(unittest.TestCase):
         trending_snaps = res.json()
 
         self.assertEqual(trending_snaps, self.mock_snaps)
+
+
+class ExplorePublisherLinkTest(TestCase):
+    def create_app(self):
+        app = create_app(testing=True)
+        app.secret_key = "secret_key"
+        app.config["WTF_CSRF_METHODS"] = []
+        return app
+
+    def test_publisher_links_use_username(self):
+        featured = {
+            "_embedded": {
+                "clickindex:package": [
+                    {
+                        "developer_validation": "unproven",
+                        "media": [],
+                        "package_name": "soundcraft",
+                        "publisher": "Ken VanDine",
+                        "origin": "ken-vandine",
+                        "summary": "A snap",
+                        "title": "Soundcraft",
+                    }
+                ]
+            }
+        }
+        results = {
+            "popular": [],
+            "recent": [],
+            "trending": [],
+            "top-rated": [],
+            "categories": [],
+            "featured": featured,
+        }
+        with patch("webapp.store.views.run_tasks", return_value=results):
+            with patch(
+                "webapp.store.views.redis_cache.get", return_value=None
+            ):
+                response = self.client.get("/store")
+
+        self.assert200(response)
+        html = response.get_data(as_text=True)
+        self.assertIn('href="/publisher/ken-vandine"', html)
+        self.assertNotIn("/publisher/Ken VanDine", html)

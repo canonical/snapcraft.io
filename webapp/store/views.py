@@ -205,6 +205,7 @@ def store_blueprint(store_query=None):
                 "publisher",
                 "summary",
                 "title",
+                "origin",
             ]
         )
         recommendations = {
@@ -250,6 +251,7 @@ def store_blueprint(store_query=None):
                     "developer_validation": snap["developer_validation"],
                     "icon": helpers.get_icon(snap["media"]),
                     "publisher": snap["publisher"],
+                    "publisher_username": snap.get("origin"),
                     "name": snap["package_name"],
                     "summary": snap["summary"],
                     "title": snap["title"],
