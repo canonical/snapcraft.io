@@ -28,11 +28,12 @@ class StorePage(TestCase):
         self.assert_template_used("index.html")
 
 
-def _snap(name, validation="unproven", icon=True):
+def _snap(name, validation="unproven", icon=True, origin=True):
     return {
         "package_name": name,
         "title": name.title(),
         "developer_name": f"{name}-dev",
+        "origin": f"{name}-user" if origin else None,
         "developer_validation": validation,
         "summary": f"Summary of {name}",
         "icon_url": f"https://example.com/{name}.png" if icon else "",
@@ -74,9 +75,21 @@ class HomepageFeaturedSnaps(TestCase):
             self.assertIn(f'href="/{name}"', html)
         self.assertIn("Summary of alpha", html)
         self.assertIn("alpha-dev", html)
+        self.assertIn('href="/publisher/alpha-user"', html)
+        self.assertNotIn("/publisher/alpha-dev", html)
         self.assertIn("Verified account", html)
         self.assertIn("Star developer", html)
         self.assertIn("https://example.com/alpha.png", html)
+
+    def test_publisher_name_without_origin_is_not_linked(self):
+        featured = {"featured": [_snap("alpha", "verified", origin=False)]}
+        response, _ = self._get(featured)
+        html = response.get_data(as_text=True)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("alpha-dev", html)
+        self.assertNotIn("/publisher/alpha", html)
+        self.assertIn("Verified account", html)
 
     def test_view_all_links_and_hidden_panels(self):
         categories = ["featured", "development", "games", "server"]
