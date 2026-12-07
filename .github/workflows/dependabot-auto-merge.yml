@@ -4,6 +4,7 @@ on:
   workflow_run:
     workflows: ["PR checks"]
     types: [completed]
+    branches: ["dependabot/**"]
 
 permissions: {}
 
@@ -24,8 +25,8 @@ jobs:
       actions: read
       contents: read
       pull-requests: read
+      vulnerability-alerts: read
     steps:
-      # Never check out PR code or consume artifacts or caches from the CI run.
       - name: Check the tested commit and security update policy
         id: policy
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
@@ -35,11 +36,13 @@ jobs:
             const eventRun = context.payload.workflow_run;
             const repository = context.payload.repository;
             const skip = reason => core.notice(`No merge: ${reason}`);
+
+            // Fetch the CI run that triggered this workflow.
             const { data: run } = await github.rest.actions.getWorkflowRun({
               ...repo, run_id: eventRun.id,
             });
 
-            // Match the workflow file as well as its display name.
+            // Require the expected workflow file, successful run, tested commit, and run attempt.
             if (run.path !== '.github/workflows/pr.yml' ||
                 run.event !== 'pull_request' || run.status !== 'completed' ||
                 run.conclusion !== 'success' || run.run_attempt !== eventRun.run_attempt ||
@@ -47,10 +50,13 @@ jobs:
                 run.head_sha !== eventRun.head_sha) {
               return skip('The CI run is stale or does not meet the policy.');
             }
+
+            // Require exactly one associated pull request.
             if (run.pull_requests?.length !== 1) {
               return skip('The CI run must identify exactly one pull request.');
             }
 
+            // Require the tested commit and a same-repository PR targeting the default branch.
             const association = run.pull_requests[0];
             const headSha = run.head_sha;
             if (association.head.sha !== headSha ||
@@ -60,6 +66,7 @@ jobs:
               return skip('The CI run does not match a pull request in this repository.');
             }
 
+            // Require an open, non-draft Dependabot PR with one commit that matches the CI run.
             const pull = { ...repo, pull_number: association.number };
             const eligiblePR = pr =>
               pr.state === 'open' && !pr.merged && !pr.draft &&
@@ -70,15 +77,17 @@ jobs:
               pr.head.ref === run.head_branch &&
               pr.head.ref.startsWith('dependabot/') &&
               pr.head.sha === headSha && pr.commits === 1;
+            // Fetch the current PR and apply these requirements.
             const { data: pr } = await github.rest.pulls.get(pull);
             if (!eligiblePR(pr)) {
               return skip('The current pull request does not match the tested Dependabot head.');
             }
 
-            // Two results are enough to reject PRs with additional commits.
+            // Fetch the PR commits. Two results are enough to reject additional commits.
             const { data: commits } = await github.rest.pulls.listCommits({
               ...pull, per_page: 2,
             });
+            // Require exactly one verified, signed Dependabot commit matching the tested commit.
             if (commits.length !== 1 || commits[0].sha !== headSha ||
                 commits[0].author?.login !== 'dependabot[bot]' ||
                 commits[0].commit.verification?.verified !== true) {
@@ -86,27 +95,44 @@ jobs:
             }
 
             // fetch-metadata requires a pull_request payload, absent on workflow_run.
-            // Read only the signed commit, never the editable PR title or body.
+            // Read dependency metadata from the signed commit, never the editable PR title or body.
             const message = commits[0].commit.message;
             const blocks = [...message.matchAll(/^---\r?\n([\s\S]*?)^\.\.\.\r?$/gm)];
+            // Require exactly one metadata document.
             if (blocks.length !== 1 || /^---(?:\s|$)/m.test(blocks[0][1])) {
               return skip('The commit does not contain one Dependabot metadata document.');
             }
-            // Hosted Ubuntu includes Ruby. Its safe YAML loader needs no PR dependencies.
+            // Safely parse the metadata with the Ruby YAML loader on hosted Ubuntu.
+            // The loader needs no PR dependencies.
             const { execFileSync } = require('node:child_process');
             const metadata = JSON.parse(execFileSync('ruby', ['-ryaml', '-rjson', '-e',
               'puts JSON.generate(YAML.safe_load(STDIN.read, permitted_classes: [], permitted_symbols: [], aliases: false))',
             ], { input: blocks[0][1], encoding: 'utf8', timeout: 10000 }));
+            // Require a nonempty list of declared updates.
             const dependencies = metadata?.['updated-dependencies'];
             if (!Array.isArray(dependencies) || dependencies.length === 0) {
               return skip('The commit contains no dependency updates.');
             }
+
+            // Get open Dependabot alerts.
+            const alerts = await github.paginate(
+              'GET /repos/{owner}/{repo}/dependabot/alerts',
+              { ...repo, state: 'open', per_page: 100 });
+            const ecosystem = { npm_and_yarn: 'npm', pip: 'pip' }[pr.head.ref.split('/')[1]];
 
             // Security metadata can omit update-type. Keep each occurrence of a
             // dependency name because different directories can update different versions.
             const versions = new Map();
             for (const match of message.matchAll(/^Updates `([^`\r\n]+)` (?:from (\S+) )?to (\S+)\r?$/gm)) {
               const [, name, from, to] = match;
+              if (!versions.has(name)) versions.set(name, []);
+              versions.get(name).push({ from, to });
+            }
+
+            // Individual PRs use Bumps lines, with either a linked or plain package name.
+            for (const match of message.matchAll(/^Bumps (?:\[([^\]\r\n]+)\]\([^\r\n)]+\)|(\S+)) from (\S+) to (\S+)\.\r?$/gm)) {
+              const [, linkedName, plainName, from, to] = match;
+              const name = linkedName || plainName;
               if (!versions.has(name)) versions.set(name, []);
               versions.get(name).push({ from, to });
             }
@@ -118,10 +144,17 @@ jobs:
             };
             const allowedTypes = ['version-update:semver-patch', 'version-update:semver-minor'];
             const eligibleDependency = dependency => {
-              if (dependency?.['dependency-group'] !== 'security-updates' ||
-                  typeof dependency['dependency-name'] !== 'string' ||
+              if (typeof dependency?.['dependency-name'] !== 'string' ||
                   dependency['dependency-name'].trim() === '') return false;
               const name = dependency['dependency-name'];
+
+              // Require membership in security-updates or a matching open alert.
+              if (dependency['dependency-group'] !== 'security-updates' &&
+                  !alerts.some(alert => ecosystem && alert.state === 'open' &&
+                    alert.dependency?.package?.ecosystem === ecosystem &&
+                    alert.dependency?.package?.name === name)) return false;
+
+              // Require a minor/patch update based on metadata or signed commit version lines.
               const change = versions.get(name)?.shift();
               if (versions.has(name) && !change) return false;
               if (change && change.to !== dependency['dependency-version']) return false;
@@ -130,16 +163,20 @@ jobs:
               if (!change?.from) return false;
               const from = numericVersion(change.from);
               const to = numericVersion(change.to);
+
               // Unknown formats, prereleases, downgrades and major bumps stay manual.
               return from && to && from[0] === to[0] &&
                 (to[1] > from[1] || (to[1] === from[1] && to[2] > from[2]));
             };
+
+            // Apply both requirements to every update declared in the signed metadata.
+            // Reject version lines that have no matching metadata entry.
             if (!dependencies.every(eligibleDependency) ||
                 [...versions.values()].some(changes => changes.length !== 0)) {
-              return skip('Every update must be a security patch or minor update.');
+              return skip('Every update must be minor/patch and belong to security-updates or match an open alert.');
             }
 
-            // Do not merge from an old success if another CI run or attempt started.
+            // Fetch the latest CI run. Require the same successful run and attempt.
             const { data: latest } = await github.rest.actions.listWorkflowRuns({
               ...repo, workflow_id: run.workflow_id, event: 'pull_request',
               head_sha: headSha, branch: run.head_branch, per_page: 1,
@@ -149,16 +186,20 @@ jobs:
                 currentRun.status !== 'completed' || currentRun.conclusion !== 'success') {
               return skip('A newer CI run or attempt needs to finish successfully.');
             }
+
+            // Fetch the PR again and require the same eligible head.
             const { data: currentPR } = await github.rest.pulls.get(pull);
             if (!eligiblePR(currentPR)) {
               return skip('The pull request changed after the initial checks.');
             }
 
+            // Pass the eligible PR number and tested commit to the merge step.
             core.setOutput('pull_number', pr.number);
             core.setOutput('head_sha', headSha);
             core.setOutput('eligible', 'true');
 
-      # Only this step receives the bot token. Its merge triggers normal push workflows.
+      # Only this step receives the bot token.
+      # The resulting push to main triggers the existing deployment workflows.
       - name: Merge the tested security update with the bot token
         if: steps.policy.outputs.eligible == 'true'
         shell: bash
@@ -168,6 +209,7 @@ jobs:
           PR_NUMBER: ${{ steps.policy.outputs.pull_number }}
           HEAD_SHA: ${{ steps.policy.outputs.head_sha }}
         run: |
+          # Require the bot token before approval or merge.
           if [ -z "$GH_TOKEN" ]; then
             echo "::error::Set the DEPENDABOT_MERGE_TOKEN Actions secret before merging security updates."
             exit 1
@@ -178,8 +220,9 @@ jobs:
             -f event=APPROVE \
             -f body="The tested commit passed CI and the security update policy checks." > /dev/null
           # GitHub must enforce required checks and reviews for the bot account.
-          # Bind the merge to the tested SHA, even if the head changes between steps.
+          # Squash-merge only the tested SHA, even if the head changes between steps.
           gh api --method PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge" \
             -f sha="$HEAD_SHA" \
             -f merge_method=squash > merge-result.json
+          # Require GitHub to report a successful merge.
           jq -e '.merged == true' merge-result.json
