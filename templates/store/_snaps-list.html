@@ -19,9 +19,13 @@
               <h3 class="p-heading--5 u-no-margin--bottom u-truncate">
                 <a href="/{{ snap.details.name }}">{{ snap.details.title }}</a>
               </h3>
-              <p class="u-text--muted">
-                <small>{{ snap.details.publisher }}</small>
-                
+              <p>
+                <small>
+                  {%- with publisher_name=snap.details.publisher, publisher_username=snap.details.origin -%}
+                    {% include "partials/_publisher_link.html" %}
+                  {%- endwith -%}
+                </small>
+
                 {% if snap.details.developer_validation == VERIFIED_PUBLISHER %}
                   {% include "partials/_verified_developer.html" %}
                 {% endif %}

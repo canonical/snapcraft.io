@@ -755,6 +755,7 @@ class GetDetailsPageTest(TestCase):
                         "media": [],
                         "publisher": "Featured Pub",
                         "package_name": "featured-snap",
+                        "origin": "featured-pub",
                         "summary": "Featured snap",
                         "title": "Featured Snap",
                     }
@@ -767,6 +768,7 @@ class GetDetailsPageTest(TestCase):
                     "developer_validation": True,
                     "icon": "",
                     "publisher": "Featured Pub",
+                    "origin": "featured-pub",
                     "name": "featured-snap",
                     "summary": "Featured snap",
                     "title": "Featured Snap",
@@ -804,7 +806,7 @@ class GetDetailsPageTest(TestCase):
                                     fields=(
                                         "developer_validation,media,"
                                         "package_name,publisher,summary,"
-                                        "title"
+                                        "title,origin"
                                     )
                                 )
 
@@ -826,6 +828,7 @@ class GetDetailsPageTest(TestCase):
                         "media": [],
                         "publisher": "Featured Pub",
                         "package_name": "featured-snap",
+                        "origin": "featured-pub",
                         "summary": "Featured snap",
                         "title": "Featured Snap",
                     }
@@ -838,6 +841,7 @@ class GetDetailsPageTest(TestCase):
                     "developer_validation": None,
                     "icon": "",
                     "publisher": "Featured Pub",
+                    "origin": "featured-pub",
                     "name": "featured-snap",
                     "summary": "Featured snap",
                     "title": "Featured Snap",
