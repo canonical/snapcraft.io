@@ -73,8 +73,7 @@
     {{ vite_import('static/js/base/cookie-policy.ts') }}
 
     {% if show_header != False %}
-      {% from "_header_macros.html" import header %}
-      {{ header(vite_import) }}
+      {% include "_header.html" %}
     {% endif %}
     {% endblock %}
 
