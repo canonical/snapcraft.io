@@ -11,8 +11,10 @@
 #
 # Major updates are handled in separate PRs and require manual review and merge.
 #
-# The auto-merge workflow (see .github/workflows/dependabot-auto-merge.yml) uses
-# the group name to determine whether to auto-merge.
+# The auto-merge workflow (see .github/workflows/dependabot-auto-merge.yml) requires
+# each declared update to be minor/patch and either belong to `security-updates`
+# or match an open Dependabot alert.
+# Alert matches use the package name and npm/pip ecosystem.
 # Dependabot records the group name in its commit metadata.
 # The auto-merge workflow reads the group name directly from the signed commit.
 # IMPORTANT: Only use the `security-updates` group for security updates.

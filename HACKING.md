@@ -121,7 +121,7 @@ The browser is not logged in and cannot perform form submissions or other unsafe
 [Dependabot](.github/dependabot.yml) manages npm/Yarn, pip (root and charm), GitHub Actions, and Dockerfile dependencies.
 
 - Routine minor and patch updates share one pull request per ecosystem for manual review and merge.
-- The [merge workflow](.github/workflows/dependabot-auto-merge.yml) approves and merges eligible security patch/minor updates after `PR checks` succeeds for the current commit. It depends on a `DEPENDABOT_MERGE_TOKEN` secret that is used to authorize the merge commit. If the merge step in the workflow fails, generate a new fine-grained personal access token from the `webteam-app` account with `Contents: read-write` and `Pull requests: read-write` permissions on this repo.
+- The [merge workflow](.github/workflows/dependabot-auto-merge.yml) approves and merges eligible security patch/minor updates after `PR checks` succeeds for the current commit. Each declared update must belong to `security-updates` or match an open alert by package name and npm/pip ecosystem. The workflow depends on a `DEPENDABOT_MERGE_TOKEN` secret that is used to authorize the merge commit. If the merge step in the workflow fails, generate a new fine-grained personal access token from the `webteam-app` account with `Contents: read-write` and `Pull requests: read-write` permissions on this repo.
 - Major updates require manual review and merge. The `@types/node` major-update exclusion still applies.
 
 Dependabot checks version updates every weekday with a seven-day release-age cooldown. Security updates bypass cooldown. Dependabot can also bypass cooldown when publication dates are unavailable.
