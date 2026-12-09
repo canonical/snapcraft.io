@@ -1,5 +1,5 @@
-import { FieldValues, UseFormWatch } from "react-hook-form";
-import { Form } from "@canonical/react-components";
+import { FieldValues, SubmitHandler, UseFormWatch } from "react-hook-form";
+import { Form } from "@canonical/react-ds-global-form";
 
 type Props = {
   snapName: string;
@@ -32,6 +32,17 @@ type ListingData = {
 };
 
 function PreviewForm({ snapName, watch, data }: Props) {
+  const submitPreview: SubmitHandler<FieldValues> = (_values, event) => {
+    const form = event?.target as HTMLFormElement | undefined;
+    if (!form) {
+      return;
+    }
+
+    // Native submit bypasses React Hook Form's submit handler (which
+    // prevents the default browser POST).
+    HTMLFormElement.prototype.submit.call(form);
+  };
+
   const watchWebsites = watch("websites");
   const watchContacts = watch("contacts");
   const watchDonations = watch("donations");
@@ -139,12 +150,10 @@ function PreviewForm({ snapName, watch, data }: Props) {
   return (
     <Form
       id="preview-form"
-      action={`/${snapName}/preview`}
-      method="POST"
-      encType="multipart/form-data"
       className="u-hide"
-      target="_blank"
-      rel="opener"
+      // The Pragma Form prop type only exposes the values argument, but React
+      // Hook Form also supplies the submit event at runtime.
+      onSubmit={submitPreview}
     >
       <input type="hidden" name="csrf_token" defaultValue={window.CSRF_TOKEN} />
       <input

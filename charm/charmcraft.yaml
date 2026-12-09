@@ -64,13 +64,6 @@ config:
         Must contain following keys:
           api-key: API key used to access the YouTube Data API for retrieving and displaying YouTube video content on snapcraft.io
 
-    discourse:
-      type: secret
-      description: |
-        Must contain following keys:
-          api-key: API key used by the application to authenticate with the configured Discourse forum
-          api-username: Discourse username to associate with API requests to the Discourse forum
-
     dns-verification:
       type: secret
       description: |

@@ -74,4 +74,5 @@ Crawl-delay: 1
 Sitemap: https://snapcraft.io/sitemap.xml
 Sitemap: https://snapcraft.io/sitemap-links.xml
 Sitemap: https://snapcraft.io/store/sitemap.xml
-Sitemap: https://snapcraft.io/tutorials/sitemap.xml
+Sitemap: https://snapcraft.io/blog/sitemap.xml
+Sitemap: https://snapcraft.io/docs/doc-sitemap.xml

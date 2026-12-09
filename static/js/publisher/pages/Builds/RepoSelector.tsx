@@ -332,17 +332,16 @@ function RepoSelector({ githubData, setAutoTriggerBuild }: Props) {
             label="Select a repository"
             list="repo-list"
             placeholder="Search your repos"
-            disabled={selectedOrg === null || validating}
+            disabled={selectedOrg === null || reposLoading || validating}
             className="p-form-validation__input"
             value={repoInputValue}
             onChange={handleRepoChange}
           />
-          {reposLoading ||
-            (validating && (
-              <span className="p-icon-container">
-                <i className="p-icon--spinner u-animation--spin" />
-              </span>
-            ))}
+          {(reposLoading || validating) && (
+            <span className="p-icon-container">
+              <i className="p-icon--spinner u-animation--spin" />
+            </span>
+          )}
           <datalist id="repo-list">
             {repos.map((repo: Repo) => (
               <option value={repo.name} key={repo.name}>
