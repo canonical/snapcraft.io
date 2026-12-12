@@ -1,7 +1,10 @@
+import os
 import responses
 from urllib.parse import urlencode
 from webapp.app import create_app
 from flask_testing import TestCase
+
+from webapp import helpers
 
 
 class GetDistroPageTest(TestCase):
@@ -172,3 +175,28 @@ class GetDistroPageTest(TestCase):
 
         self.assert200(response)
         self.assert_context("snap_title", "Snap Title")
+
+
+class DistroContentTest(TestCase):
+    required_keys = {
+        "name",
+        "color-1",
+        "color-2",
+        "logo",
+        "logo-mono",
+        "supported-archs",
+        "install",
+    }
+
+    def create_app(self):
+        return create_app(testing=True)
+
+    def test_distro_files_are_complete(self):
+        for filename in sorted(os.listdir("webapp/store/content/distros")):
+            with self.subTest(distro=filename):
+                data = helpers.get_yaml(f"store/content/distros/{filename}")
+                self.assertTrue(data, "YAML failed to load")
+                self.assertTrue(self.required_keys <= data.keys())
+                for step in data["install"]:
+                    self.assertIn("action", step)
+                    self.assertNotIn('href=""', step["action"])

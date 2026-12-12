@@ -8,7 +8,7 @@ supported-archs:
   - arm64
 install:
   - action: |
-      On a <a href="https://www.raspberrypi.org/" >Raspberry Pi</a> running the latest version of <a href="https://www.raspberrypi.org/downloads/raspbian/" >Raspbian</a> snap can be installed directly from the command line:
+      On a <a href="https://www.raspberrypi.com/">Raspberry Pi</a> running the latest version of <a href="https://www.raspberrypi.com/software/">Raspberry Pi OS</a>, snap can be installed directly from the command line:
     command: |
       sudo apt update
       sudo apt install snapd

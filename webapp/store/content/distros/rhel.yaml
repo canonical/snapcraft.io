@@ -10,32 +10,23 @@ supported-archs:
   - s390x
 install:
   - action: |
-      Snap is available for <a href="https://www.redhat.com/en/enterprise-linux-8" >Red Hat Enterprise Linux (RHEL) 8</a> and RHEL 7, from the 7.6 release onward.
+      Snap is available for <a href="https://www.redhat.com/en/technologies/linux-platforms/enterprise-linux">Red Hat Enterprise Linux (RHEL)</a> 8, 9 and 10 from the <a href="https://fedoraproject.org/wiki/EPEL">Extra Packages for Enterprise Linux</a> (EPEL) repository. Add the EPEL repository for your release with one of the following commands:
   - action: |
-      The packages for RHEL 7, RHEL 8, and RHEL 9 are in each distribution’s respective <a href="https://fedoraproject.org/wiki/EPEL" >Extra Packages for Enterprise Linux</a> (EPEL) repository. The instructions for adding this repository diverge slightly between RHEL 7, RHEL 8 and RHEL 9, which is why they’re listed separately below.
+      <b>RHEL 10</b>:
+    command: |
+      sudo dnf install https://dl.fedoraproject.org/pub/epel/epel-release-latest-10.noarch.rpm
   - action: |
-      The EPEL repository can be added to <b>RHEL 9</b> with the following command:
+      <b>RHEL 9</b>:
     command: |
       sudo dnf install https://dl.fedoraproject.org/pub/epel/epel-release-latest-9.noarch.rpm
-      sudo dnf upgrade
   - action: |
-      The EPEL repository can be added to <b>RHEL 8</b> with the following command:
+      <b>RHEL 8</b>:
     command: |
       sudo dnf install https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm
-      sudo dnf upgrade
-  - action: |
-      The EPEL repository can be added to <b>RHEL 7</b> with the following command:
-    command: |
-      sudo rpm -ivh https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
-  - action: |
-      Adding the <i>optional</i> and <i>extras</i> repositories is also recommended:
-    command: |
-      sudo subscription-manager repos --enable "rhel-*-optional-rpms" --enable "rhel-*-extras-rpms"
-      sudo yum update
   - action: |
       Snap can now be installed as follows:
     command: |
-      sudo yum install snapd
+      sudo dnf install snapd
   - action: |
       Once installed, the <i>systemd</i> unit that manages the main snap communication socket needs to be enabled:
     command: |

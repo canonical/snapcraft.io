@@ -10,44 +10,41 @@ supported-archs:
   - s390x
   - i386
 install:
-  -
-    action: |
-      Snap can be installed from the command line on openSUSE Leap 15.x and Tumbleweed.
-  -
-    action: |
-      You need first add the <em>snappy</em> repository from the terminal. Choose the appropriate command depending on your installed openSUSE flavor.
-  -
-    action: |
+  - action: |
+      Snap can be installed from the command line on openSUSE Tumbleweed and openSUSE Leap 16.0.
+  - action: |
+      You first need to add the <em>snappy</em> repository from the terminal. Choose the command for your openSUSE flavour.
+  - action: |
       Tumbleweed:
     command: |
       sudo zypper addrepo --refresh https://download.opensuse.org/repositories/system:/snappy/openSUSE_Tumbleweed snappy
-  -
-    action: |
-      Leap 15.x:
+  - action: |
+      Leap 16.0:
     command: |
-      sudo zypper addrepo --refresh https://download.opensuse.org/repositories/system:/snappy/openSUSE_Leap_15.6 snappy
-  -
-    action: |
-      If needed, Swap out <code>openSUSE_Leap_15.</code> for, <code>openSUSE_Leap_16.0</code> if you’re using a different version of openSUSE.
-  -
-    action: |
+      sudo zypper addrepo --refresh https://download.opensuse.org/repositories/system:/snappy/openSUSE_Leap_16.0 snappy
+  - action: |
       With the repository added, import its GPG key:
     command: |
       sudo zypper --gpg-auto-import-keys refresh
-  -
-    action: |
+  - action: |
       Finally, upgrade the package cache to include the new <em>snappy</em> repository:
     command: |
       sudo zypper dup --from snappy
-  -
-    action: |
+  - action: |
       Snap can now be installed with the following:
     command: |
       sudo zypper install snapd
-  -
-    action: |
-      You then need to either reboot, logout/login or <code>source /etc/profile</code> to have /snap/bin added to PATH.
-      Additionally, enable and start both the <em>snapd</em> and the <em>snapd.apparmor</em> services with the following commands:
+  - action: |
+      Enable and start the <em>snapd</em> service:
     command: |
       sudo systemctl enable --now snapd
+  - action: |
+      On systems that use AppArmor such as Tumbleweed, enable the <em>snapd.apparmor</em> service as well:
+    command: |
       sudo systemctl enable --now snapd.apparmor
+  - action: |
+      To enable <em>classic</em> snap support, enter the following to create a symbolic link between <code>/var/lib/snapd/snap</code> and <code>/snap</code>:
+    command: |
+      sudo ln -s /var/lib/snapd/snap /snap
+  - action: |
+      Either reboot, log out and back in, or run <code>source /etc/profile</code> to have <code>/snap/bin</code> added to your PATH.

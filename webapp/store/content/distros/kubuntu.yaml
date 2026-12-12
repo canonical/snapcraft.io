@@ -7,12 +7,12 @@ supported-archs:
   - amd64
   - arm64
 install:
-  -
-    action: |
-      If you’re running <a href="https://kubuntu.org/">Kubuntu 16.04 LTS (Xenial Xerus)</a> or later, including <a href="https://wiki.ubuntu.com/BionicBeaver/ReleaseNotes/Kubuntu">Kubuntu 18.04 LTS (Bionic Beaver)</a> and <a href="https://wiki.ubuntu.com/CosmicCuttlefish/ReleaseNotes/Kubuntu">Kubuntu 18.10 (Cosmic Cuttlefish)</a>, you don’t need to do anything. Snap is already installed and ready to go.
-  -
-    action: |
-      Versions of Kubuntu between <a href="https://kubuntu.org/news/kubuntu-14-04-lts">14.04 LTS (Trusty Tahr)</a> and <a href="https://kubuntu.org/news/kubuntu-15-10">15.10 (Wily Werewolf)</a> don’t include <em>snap</em> by default, but <em>snap</em> can be installed from the command line as follows:
+  - action: |
+      Snap is pre-installed on all supported releases of <a href="https://kubuntu.org/">Kubuntu</a>, and <em>Discover</em> can already find and install snaps, so you don’t need to do anything.
+  - action: |
+      If snap has been removed, it can be re-installed, together with the snap backend for <em>Discover</em>, from the command line:
     command: |
       sudo apt update
-      sudo apt install snapd
+      sudo apt install snapd plasma-discover-backend-snap
+  - action: |
+      Either log out and back in again, or restart your system, to ensure snap’s paths are updated correctly.

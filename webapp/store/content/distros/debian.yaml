@@ -12,12 +12,21 @@ supported-archs:
   - s390x
   - riscv64
 install:
-  -
-    action: |
-      On Debian 9 (Stretch) and newer, snap can be installed directly from the command line:
+  - action: |
+      On Debian, snap can be installed directly from the command line:
     command: |
       sudo apt update
       sudo apt install snapd
+  - action: |
+      To find and install snaps from <em>GNOME Software</em>, the default software centre on Debian’s GNOME desktop, also install its snap plugin:
+    command: |
+      sudo apt install gnome-software-plugin-snap
+  - action: |
+      On KDE Plasma, install the snap backend for <em>Discover</em> instead:
+    command: |
+      sudo apt install plasma-discover-backend-snap
+  - action: |
+      Either log out and back in again, or restart your system, to ensure snap’s paths are updated correctly.
   - action: |
       After this, install the snapd snap in order to get the latest snapd:
     command: |

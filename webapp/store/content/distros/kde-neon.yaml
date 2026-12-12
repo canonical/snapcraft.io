@@ -6,9 +6,14 @@ logo-mono: https://assets.ubuntu.com/v1/31ced116-Distro_Logo_KDE+Neon_White.svg
 supported-archs:
   - amd64
 install:
-  -
-    action: |
-      Snap can be installed from the command line. Open the <em>Konsole</em> terminal and enter the following:
+  - action: |
+      Snap is pre-installed on KDE Neon. If it has been removed, it can be re-installed from the command line. Open the <em>Konsole</em> terminal and enter the following:
     command: |
       sudo apt update
       sudo apt install snapd
+  - action: |
+      To find and install snaps from <em>Discover</em>, install its snap backend:
+    command: |
+      sudo apt install plasma-discover-backend-snap
+  - action: |
+      Either log out and back in again, or restart your system, to ensure snap’s paths are updated correctly.
