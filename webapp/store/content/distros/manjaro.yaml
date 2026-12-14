@@ -7,24 +7,23 @@ supported-archs:
   - amd64
   - arm64
 install:
-  -
-    action: |
+  - action: |
       Snapd can be installed from Manjaro’s Add/Remove Software application (Pamac), found in the launch menu. From the application, search for <em>snapd</em>, select the result, and click Apply.
-  -
-    action: |
+  - action: |
       Alternatively, <em>snapd</em> can be installed from the command line:
     command: |
       sudo pacman -S snapd
-  -
-    action: |
+  - action: |
+      To find and install snaps from <em>Add/Remove Software</em> (Pamac), install its snap plugin, then turn on snap support in Pamac’s preferences:
+    command: |
+      sudo pacman -S libpamac-snap-plugin
+  - action: |
       Once installed, the <em>systemd</em> unit that manages the main snap communication socket needs to be enabled:
     command: |
       sudo systemctl enable --now snapd.socket
-  -
-    action: |
+  - action: |
       To enable <em>classic</em> snap support, enter the following to create a symbolic link between <code>/var/lib/snapd/snap</code> and <code>/snap</code>:
     command: |
       sudo ln -s /var/lib/snapd/snap /snap
-  -
-    action: |
+  - action: |
       Either log out and back in again, or restart your system, to ensure snap’s paths are updated correctly.

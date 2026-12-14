@@ -6,12 +6,10 @@ logo-mono: https://assets.ubuntu.com/v1/91e233bc-PopOS-short-white.svg
 supported-archs:
   - amd64
 install:
-  -
-    action: |
+  - action: |
       Snap can be installed on Pop!_OS from the command line. Open Terminal from the Applications launcher and type the following:
     command: |
       sudo apt update
       sudo apt install snapd
-  -
-    action: |
+  - action: |
       Either log out and back in again, or restart your system, to ensure snap’s paths are updated correctly.
