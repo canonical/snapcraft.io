@@ -107,6 +107,11 @@ class GitHubTest(VCRTestCase):
         )
         self.assertEqual(None, case2.get("name"))
 
+        case3 = self.client.get_snapcraft_yaml_data(
+            "build-staging-snapcraft-io", "test6"
+        )
+        self.assertEqual("test6", case3.get("name"))
+
 
 class RepositoryIsPublicTest(TestCase):
     """A recipe can outlive the repository it names."""
