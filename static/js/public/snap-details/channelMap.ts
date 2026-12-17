@@ -36,6 +36,7 @@ export interface ChannelData {
   "released-at": string;
   risk: string;
   version: string;
+  size?: number | null;
   channel?: string;
   revision: string;
 }
@@ -515,6 +516,20 @@ class ChannelMap {
   }
 
   /**
+   * Format file size in human readable format
+   * @param {number | null | undefined} bytes - Size in bytes
+   * @returns {string} - Formatted size string, empty if size is unknown
+   */
+  formatSize(bytes: number | null | undefined): string {
+    if (bytes == null) return "";
+    if (bytes === 0) return "0 B";
+    const k = 1000;
+    const sizes = ["B", "kB", "MB", "GB", "TB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i];
+  }
+
+  /**
    * Prepare the channel map tables
    *
    * @param {Object} archData
@@ -571,6 +586,7 @@ class ChannelMap {
           trackName,
           trackInfo["risk"],
           trackInfo["version"],
+          this.formatSize(trackInfo["size"]),
           trackInfo["released-at"],
           trackInfo["confinement"],
         ]);
