@@ -13,6 +13,26 @@
                     <span class="p-checkbox__label">I agree to receive information about Canonical’s products and services.</span>
                 </label>
             </div>
+            {# These are honey pot fields to catch bots #}
+            <div class="u-off-screen" aria-hidden="true">
+                <label class="website" for="website">Website:</label>
+                <input name="website"
+                    type="text"
+                    class="website"
+                    autocomplete="off"
+                    value=""
+                    id="website"
+                    tabindex="-1" />
+                <label class="name" for="name">Name:</label>
+                <input name="name"
+                    type="text"
+                    class="name"
+                    autocomplete="off"
+                    value=""
+                    id="name"
+                    tabindex="-1" />
+            </div>
+            {# End of honey pots #}
             <p>
                 <small>
                     In submitting this form, I confirm that I have read and agree to
@@ -22,7 +42,7 @@
             <p class="u-no-margin--bottom">
                 <input type="hidden" name="Consent_to_Processing__c" value="Yes" />
                 <button type="submit" class="p-button--positive u-no-margin--bottom">Subscribe now</button>
-            </p>
+            </p>            
             <input type="hidden" name="formid" value="3376" />
             <input type="hidden" name="lpId" value="" />
             <input type="hidden" name="subId" value="" />
