@@ -102,7 +102,7 @@ def post_featured_snaps():
     if update_response.status_code != 201:
         response = {
             "success": False,
-            "message": "An error occured while updating featured snaps",
+            "message": "An error occurred while updating featured snaps",
         }
         return make_response(response, 500)
     return make_response({"success": True}, 200)
